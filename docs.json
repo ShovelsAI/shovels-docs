@@ -87,6 +87,22 @@
     {
       "source": "/docs/knowledge-base/getting-started/charlie-ai",
       "destination": "/docs/knowledge-base/shovels-online/charlie"
+    },
+    {
+      "source": "/docs/data-dictionary",
+      "destination": "/docs/data-dictionary-index"
+    },
+    {
+      "source": "/docs/shovels-online-quickstart",
+      "destination": "/docs/shovels-online-quickstart-guide"
+    },
+    {
+      "source": "/docs/api/introduction",
+      "destination": "/docs/shovels-api-introduction"
+    },
+    {
+      "source": "/api-reference/introduction",
+      "destination": "/docs/api-reference-about"
     }
   ],
   "navigation": {
