@@ -44,7 +44,7 @@ sidebarTitle: "Output & Pagination"
 The `missing` array lists any IDs that weren't found, and is **omitted entirely** when every requested ID resolved.
 
 <Info>
-`data` is always an **array** on `get` commands, including when you request a single ID. Write `jq '.data[0]'` rather than `jq '.data'` so a one-ID lookup and a fifty-ID batch parse the same way.
+`data` is always an **array** on `get` commands that take IDs, including when you request a single ID. Write `jq '.data[0]'` rather than `jq '.data'` so a one-ID lookup and a fifty-ID batch parse the same way. The geographic `cities get`, `counties get` and `jurisdictions get` take one geo_id and return one object, so read them with `jq '.data'`.
 </Info>
 
 ### Credit Fields
