@@ -127,6 +127,15 @@ shovels cities coverage Q2l0eXxGTHxNaWFtaSBCZWFjaA \
   --coverage-from 2024-01-01 --coverage-to 2024-12-31
 ```
 
+Cities, counties, and jurisdictions also have a `get` subcommand. It takes one geo_id of its own type as a positional argument: a city geo_id for `cities get`, a county geo_id for `counties get`, and a jurisdiction geo_id for `jurisdictions get`. It returns the place's name and state, its related cities, counties, or jurisdictions, and its ZIP codes. `data` is one object, not an array, and each related place maps a name to its geo_id. The lookup is credit-exempt.
+
+```bash
+GEO=$(shovels cities search -q "Miami Beach" | jq -r '.data[0].geo_id // empty')
+shovels cities get -- "$GEO" | jq '.data.zipcodes'
+```
+
+The `// empty` leaves `GEO` empty when the search matches nothing, and `get` rejects an empty geo_id with exit code 1 instead of sending a request. The `--` ends the flags, so a geo_id that starts with `-` stays an argument.
+
 ### schema
 
 Print the annotated JSON response schema for any data command — **offline, with no API call and no API key required**.
