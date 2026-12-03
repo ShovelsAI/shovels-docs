@@ -11,9 +11,35 @@ description: "Learn how Shovels API credit limits work on the Free plan and paid
 
 ## Free Plan
 
-The Free plan provides **500 credits per month** with no time limit or credit card required. Credits are counted the same way on every plan: each record returned counts as one credit, so a search returning 100 permits uses 100 credits.
+The Free plan provides **500 credits per month** with no time limit or credit card required. Credits are counted the same way on every plan: each record returned counts as one credit, so a search returning 10 permits uses 10 credits.
 
 If you need a larger allowance, see [shovels.ai/pricing](https://www.shovels.ai/pricing).
+
+### Free Plan Result Limit
+
+A free API key gets the first **10 records** of a search and of a CSV download. This result limit is separate from your monthly credits. Each record returned still uses one credit.
+
+The limit applies to every endpoint that costs credits and pages its result with `cursor` and `size`. Examples are the permit search, the permits of a contractor, and the monthly metrics. A lookup by ID is outside the limit.
+
+- A page holds at most 10 records. The API lowers a larger `size` to 10.
+- `next_cursor` is `null`.
+- The `X-Result-Limit` header gives the limit: `X-Result-Limit: 10`.
+- The `X-Result-Truncated: true` header says that more records match than the page holds. A page that holds every matching record has no `X-Result-Truncated` header.
+- A CSV download holds at most 10 records and has the `X-Result-Limit: 10` header.
+- A request with a `cursor` returns **402 Payment Required** with `result_limit` in the body:
+
+```json
+{
+  "detail": {
+    "error": "The free plan returns the first 10 records of a result. Upgrade to get further pages.",
+    "limit": 500,
+    "result_limit": 10,
+    "upgrade_url": "https://app.shovels.ai/account?tab=subscription"
+  }
+}
+```
+
+To get more records on the Free plan, narrow the search with filters. Paid plans have no result limit.
 
 ## Paid Plan Credit Limits
 
@@ -25,7 +51,7 @@ For details on plan limits and pricing, see [shovels.ai/pricing](https://www.sho
 
 ## If You Hit Your Credit Limit
 
-When you exceed your credit limit, the API returns a **402 Payment Required** response. Contact [sales@shovels.ai](mailto:sales@shovels.ai) to increase your credit allocation.
+When you exceed your credit limit, the API returns a **402 Payment Required** response. Its body has no `result_limit` field. A free key with no credits left gets this response also on a request with a `cursor`. Contact [sales@shovels.ai](mailto:sales@shovels.ai) to increase your credit allocation.
 
 For full details on API usage policies, see the [API Introduction](/docs/shovels-api-introduction#acceptable-use-policy).
 
@@ -33,7 +59,7 @@ For full details on API usage policies, see the [API Introduction](/docs/shovels
 
 ### Records Per Call
 
-Search endpoints return up to **100 records per page** (default: 10) by setting the `size` parameter. Detail endpoints accept up to **50 IDs** per call. Each record returned counts against your credits—so a call returning 100 permits uses 100 credits.
+Search endpoints return up to **100 records per page** (default: 10) by setting the `size` parameter. Detail endpoints accept up to **50 IDs** per call. Each record returned counts against your credits—so a call returning 100 permits uses 100 credits. On the Free plan, a page holds at most 10 records. See [Free Plan Result Limit](#free-plan-result-limit).
 
 ### Efficient Querying
 
