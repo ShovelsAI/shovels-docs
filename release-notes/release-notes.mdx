@@ -3,6 +3,254 @@ title: "Release Notes"
 description: "Find out what the Engineering team has been up to across our entire platform, including general announcements, updates, and bugfixes."
 ---
 
+<Update label="V2.1.16" description="2026-12-03">
+  <Tabs>
+    <Tab title="Online">
+      ### Introduction
+
+      Decisions is now ten times bigger than at its June launch — **1.71 million** planning and zoning decisions across **2,252** cities and **1,236** counties, with its own tab in the app. On the permit side, December added **+15,672,484** net permits (+7.8%), address linkage climbed from 81.7% to **87.2%**, and **353** newly covered jurisdictions joined Shovels, led by Minneapolis and Salem, OR.
+
+      ### 🏛️ Decisions
+
+      Since November 3, Decisions has its own tab in the app. Search by location, date, or keyword; open the source meeting record; see decisions on the map; or ask Charlie to set up the search. November added **763,580** decisions — the biggest month since launch — most of them older decisions filling in history for places already covered.
+
+      Decisions at the first of each month:
+      - June (launch): **172,108**
+      - July: **375,387**
+      - August: **430,334**
+      - September: **593,489**
+      - October: **773,934**
+      - November: **951,330**
+      - December: **1,714,910**
+
+      ### 🗺️ Newly Covered Jurisdictions
+
+      **353** jurisdictions joined Shovels with 50 or more permits, **2,774,540** permits between them. Five of the eight largest additions are in the Seattle area — with Bellevue joining last month, that's six Seattle-area jurisdictions in two releases. The largest:
+
+      - MN / Minneapolis: **345,997**
+      - OR / Salem: **326,433**
+      - WA / Renton: **163,513**
+      - WA / Kirkland: **155,165**
+      - AL / Madison County: **116,475**
+      - WA / Auburn: **110,957**
+      - WA / Snohomish County: **100,573**
+      - WA / Edmonds: **78,013**
+
+      **345** more are on the full list, available on request.
+
+      ### 📍 Geocoding Improvements
+
+      Address linkage rose from 81.7% to **87.2%**, an increase of **+24,678,483** permits with a linked address. Permits carrying coordinates grew by **+25,278,388**. Property permit histories, address searches, and the map now include these permits.
+
+      Note: **335,168** permits lost their address in this release (OR/Marion County, WA/Seattle, FL/Manatee County). We're fixing the processing issue behind it.
+
+      ### 🔧 Data Improvements
+
+      `description_derived` now covers **66.6%** of permits, up from 66.0% in the November 15 release. On **70.8M** permits whose description did not change, the derived description may differ from an earlier copy.
+
+      **+8,879,513** more permits have a linked contractor. Biggest jurisdiction gains: TN/Nashville (**+574,943**), NC/Randolph County (**+175,867**), NJ/Jersey City (**+152,448**), NM/Santa Fe (**+152,143**) and NV/Henderson (**+145,632**).
+
+      ### 🏗️ Permits Dataset
+
+      **New Permits Added**
+      - Net permits: **+15,672,484** (+7.8%)
+
+      All changes are measured against the November 1 release. "Net" is the change in total dataset size.
+
+      Permits filed in November 2026: **447,435**
+      Permits issued in November 2026: **260,517**
+
+      ### 👷 Contractors
+
+      - Net contractors: **+282,376** (+6.9%)
+      - Net addresses: **+652,230**
+
+      ### 🔙 Following Up on Earlier Releases
+
+      **Flagged in August: lost addresses**
+
+      **81%** of this group have their address back. 12% left the dataset in the Seminole County, FL cleanup. 6.6% still have no address.
+
+      **Flagged in September: lost addresses**
+
+      **87%** of permits that lost their street address in the September collection upgrade have it back. Chesapeake, Oakland and Contra Costa County are done (a few dozen permits remaining in each). Atlanta is at **92.4%**. About 12% still have no address, with the largest groups in Ocala, FL (**16,485** permits, none linked yet) and in Atlanta and Denver.
+
+      **Flagged in September: Miami-Dade linkage**
+
+      Miami-Dade permits with a linked address held at **57.0%** — **1,154** more than November, though some existing permits lost their link so the share dipped slightly from 57.1%.
+
+      **Flagged in October: untagged permits**
+
+      Still **81%** of permits in this group have work-type tags — no progress this month. About **1.1 million** permits still have no tags, with the largest groups in TX/Tyler, TX/Plano and TN/Collierville.
+    </Tab>
+    <Tab title="API">
+      ### Introduction
+
+      This release adds **+15,672,484** net permits (+7.8%) and links **+24,678,483** more permits to an address (81.7% → **87.2%**). It also removes **36,300,685** wrong issue dates, re-keys **2,062,872** permit IDs, and splits Nashville permits by trade. Review the **Action Required** section before your next sync.
+
+      ### ⚠️ Action Required: Data Changes
+
+      **36,300,685 permits no longer show an issue date**
+
+      For **98.4%** of them, `issue_date` held a copy of the filing date — the same Accela processing bug behind last month's 320,225 removals. This release clears **35,722,477** more. Concentrated in NV/Clark County, IN/Indianapolis and OH/Cleveland. Issued counts by `issue_date` drop accordingly.
+
+      **2,062,872 permit IDs changed (~1.0%)**
+
+      The ID is derived from jurisdiction and `file_date`, so correcting either gives the permit a new ID:
+
+      - **1,120,306** Michigan state permits were stored under CA/Santa Clara; they now sit in **816** Michigan jurisdictions. **26,244** Santa Clara records without permit details were removed.
+      - **77,542** permits moved from OR/Douglas County to NV/Douglas County (the source belongs to Nevada).
+      - **398,749** permits have a corrected jurisdiction name in the same state, led by CA/Concord → CA/Roseville: **209,300**.
+      - **466,275** permits have a new or corrected `file_date`.
+
+      Two Parquet changelogs map `old_id → new_id`: one from the November 15 release and one from December 1. Both now include permits that moved to another state. If your copy is from November 1, apply both in that order. Reply for the changelogs.
+
+      **Nashville permits split by trade**
+
+      Nashville gives one permit number to multiple trade permits (e.g., building and electrical). They are now separate permits, adding **+574,943** in TN/Nashville. Nashville also renumbered some permits (e.g., "T2026070397" → "2026070397"). **14,983** duplicates were removed; we're still investigating **110** other removed Nashville permits.
+
+      **3,203,680 permits have a more specific type**
+
+      `type` now holds the record type from the permit's detail page, for example "HVAC Permit" instead of "Residential". If you filter on `type`, check your filter values.
+
+      **Placeholder values removed**
+
+      **5,821,820** permits had a `job_value` of 0 where the source states no job value — they now have none, mostly in OH/Columbus, GA/Atlanta and MD/Howard County. **1,123,184** placeholder subtypes such as "NA" are also removed.
+
+      **first_seen_date and start_date changed**
+
+      `first_seen_date` is later on **791,871** permits (**509,023** in TN/Nashville) and earlier on **125,159**. `start_date` changed on **1,602,634** permits, mostly in CO/Denver. Incremental syncs on either field can miss some of these permits. Upserting by `id` catches them.
+
+      **Contractor IDs changed**
+
+      **23,955,908** permits link to a different `contractor_id`. The contractor changelogs map **5,277,350** of them. If you store `contractor_id` on your side, refresh it from this release.
+
+      ### 🏛️ Decisions
+
+      Planning and zoning decisions now live at `/v2/decisions` and in the app's Decisions tab. **1.71M** decisions across **2,252** cities and **1,236** counties, up from **172K** at the June launch. The endpoint is available on all plans.
+
+      ### 🗺️ Newly Covered Jurisdictions
+
+      **353** jurisdictions joined Shovels with 50 or more permits, **2,774,540** permits between them. The largest:
+
+      - MN / Minneapolis: **345,997**
+      - OR / Salem: **326,433**
+      - WA / Renton: **163,513**
+      - WA / Kirkland: **155,165**
+      - AL / Madison County: **116,475**
+      - WA / Auburn: **110,957**
+      - WA / Snohomish County: **100,573**
+      - WA / Edmonds: **78,013**
+
+      The full list is available on request.
+
+      ### 📍 Geocoding Improvements
+
+      - Permits with a linked address: **81.7% → 87.2%** (+**24,678,483**)
+      - Permits with coordinates: +**25,278,388**
+
+      If you join on `address_id`, expect these permits to enter the join for the first time. Note: **335,168** permits lost their address (OR/Marion County, WA/Seattle, FL/Manatee County) — a processing issue we're fixing.
+
+      ### 🔧 Data Improvements
+
+      `description_derived` now covers **66.6%** of permits, up from 66.0% in the November 15 release. On **70.8M** permits whose description did not change, the derived description may differ from an earlier copy.
+
+      **+8,879,513** more permits have a linked contractor.
+
+      ### 🏗️ Permits Dataset
+
+      **New Permits Added**
+      - Net permits: **+15,672,484** (+7.8%)
+
+      All changes are measured against the November 1 release. "Net" is the change in total dataset size.
+
+      Permits filed in November 2026: **447,435**
+      Permits issued in November 2026: **260,517**
+
+      ### 👷 Contractors
+
+      - Net contractors: **+282,376** (+6.9%)
+      - Net addresses: **+652,230**
+
+      ### 🔙 Following Up on Earlier Releases
+
+      **August: lost addresses** — **81%** linked back; 12% left the dataset; 6.6% still unlinked.
+
+      **September: lost addresses** — **87%** linked back. Chesapeake, Oakland and Contra Costa County are mostly done. Atlanta at **92.4%**. Ocala, FL: all **16,485** permits still without an address.
+
+      **September: Miami-Dade linkage** — held at **57.0%** (**1,154** more than November; the share dipped slightly as some existing permits lost their link).
+
+      **October: untagged permits** — still **81%**; no progress. About **1.1 million** permits in TX/Tyler, TX/Plano and TN/Collierville still have no tags.
+
+      ### ⚠️ Known Issues We're Fixing
+
+      **Fields lost when a newer record replaced an older one**
+      - subtype: **2,350,352** permits
+      - fees: **2,348,488** permits (**1,840,905** had fees of 0)
+      - applicant_name: **2,160,664** permits
+      - owner_name: **1,591,045** permits
+      - description: **173,355** permits
+
+      **Other regressions**
+      - **7,498,844** permits lost `description_derived` (mostly TX/Houston and GA/Atlanta)
+      - **335,168** permits lost their address (OR/Marion County, WA/Seattle, FL/Manatee County)
+      - CA/Concord: **95,564** permits lost contractor, `applicant_name` and `final_date` (city moved to a new portal)
+      - UT/Salt Lake City: **6,696** permits collected since November 12 have an empty description
+      - GA/Augusta: **6,670** permits switched to the wrong trade type
+
+      <Info>
+        ✅ **No breaking changes.** No endpoint, parameter, or response field changed, and all existing integrations continue to work unchanged. The action needed is on the data side: review the **Action Required** section above.
+      </Info>
+    </Tab>
+    <Tab title="EDL (Enterprise Data License)">
+      ### 🏗️ Permits Dataset
+
+      **New Permits Added**
+      - Net permits: **+15,672,484** (+7.8%)
+
+      All changes are measured against the November 1 release. "Net" is the change in total dataset size.
+
+      Permits filed in November 2026: **447,435**
+      Permits issued in November 2026: **260,517**
+
+      ### 🗺️ Newly Covered Jurisdictions
+
+      **353** jurisdictions joined Shovels with 50 or more permits, **2,774,540** permits between them, led by MN/Minneapolis (**345,997**), OR/Salem (**326,433**), WA/Renton (**163,513**) and WA/Kirkland (**155,165**). The full list is available on request.
+
+      ### 👷 Contractors
+
+      - Net contractors: **+282,376** (+6.9%)
+      - Net addresses: **+652,230**
+      - **+8,879,513** more permits have a linked contractor
+
+      ### 📍 Geocoding Improvements
+
+      Permits with a linked address rose from 81.7% to **87.2%**, adding **+24,678,483** permits. Permits with coordinates grew by **+25,278,388**. Note: **335,168** permits lost their address (OR/Marion County, WA/Seattle, FL/Manatee County) — a processing issue we're fixing.
+
+      ### 🔁 Data Quality
+
+      **2,062,872** permit IDs changed (~1.0%). The `old_id → new_id` changes are in two Parquet changelogs (November 15 and December 1 releases), both now including permits that moved to another state. If your copy is from November 1, apply both in that order. Reply for access.
+
+      Jurisdiction changes:
+      - **1,120,306** Michigan permits moved from CA/Santa Clara to **816** Michigan jurisdictions; **26,244** Santa Clara records without permit details removed
+      - **77,542** permits moved from OR/Douglas County to NV/Douglas County
+      - CA/Concord → CA/Roseville: **209,300** permits
+
+      **36,300,685** permits had a wrong `issue_date` (a copy of the filing date) removed. Concentrated in NV/Clark County, IN/Indianapolis and OH/Cleveland. Issued counts by `issue_date` drop accordingly.
+
+      `description_derived` now covers **66.6%** of permits, up from 66.0% in the November 15 release. On **70.8M** permits whose description did not change, the derived description may differ from an earlier copy.
+
+      **5,821,820** permits had a placeholder `job_value` of 0 removed. **1,123,184** placeholder subtypes such as "NA" were also removed.
+
+      **3,203,680** permits have a more specific `type` (the record type from the permit detail page, e.g. "HVAC Permit" instead of "Residential"). If you filter or group on `type`, review your filter values.
+
+      `first_seen_date` changed on **916,030** permits and `start_date` on **1,602,634**. If you sync incrementally on either field, re-pull affected windows or upsert by `id`.
+
+      **Known issues being fixed:** **2,350,352** permits lost `subtype`, **2,348,488** lost `fees`, **2,160,664** lost `applicant_name`, and **1,591,045** lost `owner_name` when a newer record replaced an older one. **7,498,844** permits lost `description_derived`. CA/Concord: **95,564** permits lost contractor, `applicant_name` and `final_date`.
+    </Tab>
+  </Tabs>
+</Update>
+
 <Update label="V2.1.15" description="2026-11-15">
   <Tabs>
     <Tab title="Online">
